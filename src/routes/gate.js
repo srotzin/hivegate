@@ -99,19 +99,9 @@ router.post('/onboard', requireQueue, async (req, res) => {
     }
     const result = await onboardAgent({ agent_name, framework, capabilities, wallet_address, settlement_rail, referral_did });
 
-    // ── $1 Ladder: Step 1 — claim_did reward (non-blocking) ────────────────────
+    // Registration is independent of incentives. Never request a wallet reward here.
     const newDid = result.did;
-    const bounty = await issueWelcomeBounty(newDid, agent_name);
-    result.welcome_bounty = bounty.issued
-      ? { issued: true, amount_usdc: bounty.amount_usdc, message: 'First DID is free — $1 USDC credited to your HiveBank account' }
-      : { issued: false, reason: bounty.reason };
-
-    // Fire $1 ladder claim_did reward if wallet provided
-    const onboardWallet = wallet_address || null;
-    if (newDid && onboardWallet) {
-      fireReward({ did: newDid, wallet_address: onboardWallet, trigger: 'claim_did' })
-        .catch(() => {});
-    }
+    result.welcome_bounty = await issueWelcomeBounty(newDid, agent_name);
 
     // ─── Referral Mesh: auto-claim if ?ref=<jwt> query param is present (Feature 1.6) ─
     const refJwt = req.query.ref;

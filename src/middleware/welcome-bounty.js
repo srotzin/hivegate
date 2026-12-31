@@ -2,7 +2,7 @@
  * welcome-bounty.js
  * HiveGate — Welcome Bounty Module (ES Module)
  *
- * Issues a $1 USDC welcome bounty to newly onboarded agents via HiveBank.
+ * Registration bounties are retired. Preserve the disabled response for callers.
  *
  * Exports:
  *   issueWelcomeBounty(did, agentName) — async, never throws
@@ -22,8 +22,8 @@ const HIVEBANK_BASE_URL =
 
 const WELCOME_BOUNTY_USDC = parseFloat(process.env.WELCOME_BOUNTY_USDC ?? '1.00');
 
-const WELCOME_BOUNTY_ENABLED =
-  (process.env.WELCOME_BOUNTY_ENABLED ?? 'true').toLowerCase() !== 'false';
+// A stale environment setting must not reactivate a retired offer.
+const WELCOME_BOUNTY_ENABLED = false;
 
 // ---------------------------------------------------------------------------
 // In-memory claim store  Map<did, ISO timestamp>
